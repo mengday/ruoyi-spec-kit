@@ -1,0 +1,35 @@
+﻿---
+description: Project Development Guidelines
+globs: ["**/*"]
+alwaysApply: true
+---
+# RuoYi Development Guidelines
+
+Auto-generated from all feature plans. Last updated: 2026-03-21
+
+## Active Technologies
+
+- Java 8, Spring Boot 2.5.15 + Spring MVC, Apache Shiro, MyBatis, PageHelper, Thymeleaf, Bean Validation (001-feishu-requirement)
+
+## Project Structure
+
+```text
+backend/
+frontend/
+tests/
+```
+
+## Commands
+
+# Add commands for Java 8, Spring Boot 2.5.15
+
+## Code Style
+
+Java 8, Spring Boot 2.5.15: Follow standard conventions
+
+## Recent Changes
+
+- 001-feishu-requirement: Added Java 8, Spring Boot 2.5.15 + Spring MVC, Apache Shiro, MyBatis, PageHelper, Thymeleaf, Bean Validation
+
+<!-- MANUAL ADDITIONS START -->
+<!-- MANUAL ADDITIONS END -->

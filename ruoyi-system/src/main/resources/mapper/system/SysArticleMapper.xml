@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysArticleMapper">
+
+    <resultMap type="SysArticle" id="SysArticleResult">
+        <result property="articleId"    column="article_id"    />
+        <result property="title"        column="title"         />
+        <result property="categoryId"   column="category_id"   />
+        <result property="categoryName" column="category_name" />
+        <result property="coverUrl"     column="cover_url"     />
+        <result property="summary"      column="summary"       />
+        <result property="content"      column="content"       />
+        <result property="status"       column="status"        />
+        <result property="sort"         column="sort"          />
+        <result property="seoKeywords"  column="seo_keywords"  />
+        <result property="authorId"     column="author_id"     />
+        <result property="deleted"      column="deleted"       />
+        <result property="createBy"     column="create_by"     />
+        <result property="createTime"   column="create_time"   />
+        <result property="updateBy"     column="update_by"     />
+        <result property="updateTime"   column="update_time"   />
+    </resultMap>
+
+    <sql id="selectArticleVo">
+        select a.article_id, a.title, a.category_id, c.category_name, a.cover_url,
+               a.summary, a.status, a.sort, a.seo_keywords, a.author_id,
+               a.deleted, a.create_by, a.create_time, a.update_by, a.update_time
+        from sys_article a
+        left join sys_article_category c on a.category_id = c.category_id
+    </sql>
+
+    <select id="selectArticleById" parameterType="Long" resultMap="SysArticleResult">
+        select a.article_id, a.title, a.category_id, c.category_name, a.cover_url,
+               a.summary, cast(a.content as char) as content, a.status, a.sort,
+               a.seo_keywords, a.author_id, a.deleted,
+               a.create_by, a.create_time, a.update_by, a.update_time
+        from sys_article a
+        left join sys_article_category c on a.category_id = c.category_id
+        where a.article_id = #{articleId} and a.deleted = 0
+    </select>
+
+    <select id="selectArticleList" parameterType="SysArticle" resultMap="SysArticleResult">
+        <include refid="selectArticleVo"/>
+        <where>
+            a.deleted = 0
+            <if test="title != null and title != ''">
+                AND a.title like concat('%', #{title}, '%')
+            </if>
+            <if test="categoryId != null">
+                AND a.category_id = #{categoryId}
+            </if>
+            <if test="status != null">
+                AND a.status = #{status}
+            </if>
+            <if test="params.beginCreateTime != null and params.beginCreateTime != ''">
+                AND a.create_time &gt;= #{params.beginCreateTime}
+            </if>
+            <if test="params.endCreateTime != null and params.endCreateTime != ''">
+                AND a.create_time &lt;= #{params.endCreateTime}
+            </if>
+        </where>
+        order by a.sort asc, a.update_time desc
+    </select>
+
+    <insert id="insertArticle" parameterType="SysArticle" useGeneratedKeys="true" keyProperty="articleId">
+        insert into sys_article (
+            <if test="title != null and title != ''">title,</if>
+            <if test="categoryId != null">category_id,</if>
+            <if test="coverUrl != null and coverUrl != ''">cover_url,</if>
+            <if test="summary != null and summary != ''">summary,</if>
+            <if test="content != null and content != ''">content,</if>
+            <if test="status != null">status,</if>
+            <if test="sort != null">sort,</if>
+            <if test="seoKeywords != null and seoKeywords != ''">seo_keywords,</if>
+            <if test="authorId != null">author_id,</if>
+            <if test="deleted != null">deleted,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        )values(
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="coverUrl != null and coverUrl != ''">#{coverUrl},</if>
+            <if test="summary != null and summary != ''">#{summary},</if>
+            <if test="content != null and content != ''">#{content},</if>
+            <if test="status != null">#{status},</if>
+            <if test="sort != null">#{sort},</if>
+            <if test="seoKeywords != null and seoKeywords != ''">#{seoKeywords},</if>
+            <if test="authorId != null">#{authorId},</if>
+            <if test="deleted != null">#{deleted},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        )
+    </insert>
+
+    <update id="updateArticle" parameterType="SysArticle">
+        update sys_article
+        <set>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="coverUrl != null">cover_url = #{coverUrl},</if>
+            <if test="summary != null">summary = #{summary},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="sort != null">sort = #{sort},</if>
+            <if test="seoKeywords != null">seo_keywords = #{seoKeywords},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where article_id = #{articleId} and deleted = 0
+    </update>
+
+    <update id="updateArticleStatus" parameterType="SysArticle">
+        update sys_article
+        set status = #{status},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where article_id = #{articleId} and deleted = 0
+    </update>
+
+    <update id="deleteArticleByIds" parameterType="Long">
+        update sys_article set deleted = 1, update_time = sysdate()
+        where article_id in
+        <foreach item="articleId" collection="array" open="(" separator="," close=")">
+            #{articleId}
+        </foreach>
+    </update>
+
+</mapper>

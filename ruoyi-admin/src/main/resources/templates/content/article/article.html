@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+	<th:block th:include="include :: header('文章管理列表')" />
+</head>
+<body class="gray-bg">
+    <div class="container-div">
+		<div class="row">
+			<div class="col-sm-12 search-collapse">
+				<form id="article-form">
+					<div class="select-list">
+						<ul>
+							<li>
+								文章标题：<input type="text" name="title"/>
+							</li>
+							<li>
+								文章分类：<select name="categoryId">
+									<option value="">所有</option>
+									<option value="1">公司新闻</option>
+									<option value="2">行业动态</option>
+									<option value="3">技术分享</option>
+									<option value="4">产品公告</option>
+								</select>
+							</li>
+							<li>
+								发布状态：<select name="status">
+									<option value="">所有</option>
+									<option value="0">草稿</option>
+									<option value="1">待发布</option>
+									<option value="2">已发布</option>
+									<option value="3">已下架</option>
+								</select>
+							</li>
+							<li class="select-time">
+								<label>创建时间：</label>
+								<input type="text" class="time-input" id="startTime" placeholder="开始时间" name="params[beginCreateTime]"/>
+								<span>-</span>
+								<input type="text" class="time-input" id="endTime" placeholder="结束时间" name="params[endCreateTime]"/>
+							</li>
+							<li>
+								<a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a>
+								<a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
+							</li>
+						</ul>
+					</div>
+				</form>
+			</div>
+
+	        <div class="btn-group-sm" id="toolbar" role="group">
+		        <a class="btn btn-success" onclick="$.operate.addFull()" shiro:hasPermission="article:add">
+		            <i class="fa fa-plus"></i> 新增
+		        </a>
+		        <a class="btn btn-danger multiple disabled" onclick="$.operate.removeAll()" shiro:hasPermission="article:remove">
+		            <i class="fa fa-remove"></i> 删除
+		        </a>
+	        </div>
+
+	        <div class="col-sm-12 select-table table-striped">
+	            <table id="bootstrap-table"></table>
+	        </div>
+    	</div>
+    </div>
+    <th:block th:include="include :: footer" />
+    <script th:inline="javascript">
+        var editFlag = [[${@permission.hasPermi('article:edit')}]];
+        var removeFlag = [[${@permission.hasPermi('article:remove')}]];
+        var publishFlag = [[${@permission.hasPermi('article:publish')}]];
+        var prefix = ctx + "content/article";
+        var statusMap = {"0":"草稿","1":"待发布","2":"已发布","3":"已下架"};
+        var statusClassMap = {"0":"badge-info","1":"badge-warning","2":"badge-success","3":"badge-default"};
+
+        $(function() {
+            var options = {
+                url: prefix + "/list",
+                viewUrl: prefix + "/view/{id}",
+                createUrl: prefix + "/add",
+                updateUrl: prefix + "/edit/{id}",
+                removeUrl: prefix + "/remove",
+                sortName: "sort",
+                sortOrder: "asc",
+                modalName: "文章",
+                columns: [{
+		            checkbox: true
+		        },
+				{
+					field: 'articleId',
+					title: '序号'
+				},
+				{
+		            field: 'title',
+		            title: '文章标题',
+		            formatter: function(value, row, index) {
+		                return '<a href="javascript:void(0)" onclick="$.operate.view(\'' + row.articleId + '\')">' + value + '</a>';
+		            }
+		        },
+				{
+		            field: 'categoryName',
+		            title: '文章分类'
+		        },
+		        {
+		            field: 'createBy',
+		            title: '作者'
+		        },
+				{
+		            field: 'status',
+		            title: '发布状态',
+		            align: 'center',
+		            formatter: function(value, row, index) {
+		                var label = statusMap[value] || '未知';
+		                var cls = statusClassMap[value] || 'badge-default';
+		            	return '<span class="badge ' + cls + '">' + label + '</span>';
+		            }
+		        },
+		        {
+		            field: 'sort',
+		            title: '排序值',
+		            sortable: true
+		        },
+				{
+		            field: 'updateTime',
+		            title: '更新时间',
+		            sortable: true
+		        },
+		        {
+		            title: '操作',
+		            align: 'center',
+		            formatter: function(value, row, index) {
+		            	var actions = [];
+		            	actions.push('<a class="btn btn-info btn-xs" href="javascript:void(0)" onclick="$.operate.view(\'' + row.articleId + '\')"><i class="fa fa-eye"></i>查看</a> ');
+		            	actions.push('<a class="btn btn-success btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="$.operate.editFull(\'' + row.articleId + '\')"><i class="fa fa-edit"></i>编辑</a> ');
+		            	if (row.status == 0 || row.status == 1 || row.status == 3) {
+		            	    actions.push('<a class="btn btn-primary btn-xs ' + publishFlag + '" href="javascript:void(0)" onclick="publishArticle(\'' + row.articleId + '\')"><i class="fa fa-arrow-up"></i>发布</a> ');
+		            	}
+		            	if (row.status == 2) {
+		            	    actions.push('<a class="btn btn-warning btn-xs ' + publishFlag + '" href="javascript:void(0)" onclick="offlineArticle(\'' + row.articleId + '\')"><i class="fa fa-arrow-down"></i>下架</a> ');
+		            	}
+                        actions.push('<a class="btn btn-danger btn-xs ' + removeFlag + '" href="javascript:void(0)" onclick="$.operate.remove(\'' + row.articleId + '\')"><i class="fa fa-remove"></i>删除</a>');
+						return actions.join('');
+		            }
+		        }]
+            };
+            $.table.init(options);
+        });
+
+        function publishArticle(articleId) {
+            $.modal.confirm("确认要发布该文章吗？", function() {
+                $.operate.post(prefix + "/publish", { articleId: articleId });
+            });
+        }
+
+        function offlineArticle(articleId) {
+            $.modal.confirm("确认要下架该文章吗？", function() {
+                $.operate.post(prefix + "/offline", { articleId: articleId });
+            });
+        }
+    </script>
+</body>
+</html>
