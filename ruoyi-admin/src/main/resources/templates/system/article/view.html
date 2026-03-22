@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="include :: header('文章详情')" />
+</head>
+<body>
+<div class="main-content">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="mail-box-header">
+                <div class="mail-tools tooltip-demo m-t-md">
+                    <h3 style="text-align: center">[[${article.title}]]</h3>
+                    <h5>
+                        <span class="pull-right font-noraml">更新时间：[[${#dates.format(article.updateTime, 'yyyy-MM-dd HH:mm:ss')}]]</span>
+                        <span class="font-noraml">作者：</span>[[${article.createBy}]]
+                    </h5>
+                </div>
+            </div>
+            <div class="mail-box">
+                <div class="mail-body">
+                    <p><strong>分类：</strong>[[${@dict.getLabel('sys_article_category', article.categoryId)}]]</p>
+                    <p><strong>状态：</strong>[[${@dict.getLabel('sys_article_status', article.status)}]]</p>
+                    <p><strong>摘要：</strong>[[${article.summary}]]</p>
+                    <p><strong>标签：</strong>[[${article.tags}]]</p>
+                    <p><strong>SEO关键词：</strong>[[${article.seoKeywords}]]</p>
+                </div>
+                <hr>
+                <div class="mail-body" th:utext="${article.content}"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:include="include :: footer" />
+</body>
+</html>

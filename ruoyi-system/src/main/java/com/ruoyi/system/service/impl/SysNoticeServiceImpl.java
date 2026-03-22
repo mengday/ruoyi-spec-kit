@@ -4,6 +4,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.core.text.Convert;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.system.domain.SysNotice;
 import com.ruoyi.system.mapper.SysNoticeMapper;
 import com.ruoyi.system.service.ISysNoticeService;
@@ -41,6 +42,11 @@ public class SysNoticeServiceImpl implements ISysNoticeService
     @Override
     public List<SysNotice> selectNoticeList(SysNotice notice)
     {
+        if (notice != null)
+        {
+            String noticeTitle = StringUtils.trim(notice.getNoticeTitle());
+            notice.setNoticeTitle(StringUtils.isEmpty(noticeTitle) ? null : noticeTitle);
+        }
         return noticeMapper.selectNoticeList(notice);
     }
 

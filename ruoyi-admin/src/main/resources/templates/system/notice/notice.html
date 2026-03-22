@@ -7,11 +7,11 @@
     <div class="container-div">
 		<div class="row">
 			<div class="col-sm-12 search-collapse">
-				<form id="notice-form">
+				<form id="notice-form" onsubmit="return searchNotice();">
 					<div class="select-list">
 						<ul>
 							<li>
-								公告标题：<input type="text" name="noticeTitle"/>
+								公告标题：<input type="text" id="noticeTitle" name="noticeTitle" placeholder="支持模糊搜索（至少2个字）"/>
 							</li>
 							<li>
 								操作人员：<input type="text" name="createBy"/>
@@ -23,7 +23,7 @@
 								</select>
 							</li>
 							<li>
-								<a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a>
+								<a class="btn btn-primary btn-rounded btn-sm" onclick="searchNotice()"><i class="fa fa-search"></i>&nbsp;搜索</a>
 								<a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
 							</li>
 						</ul>
@@ -116,6 +116,16 @@
             };
             $.table.init(options);
         });
+
+        function searchNotice() {
+            var keyword = $.common.trim($("#noticeTitle").val());
+            if ($.common.isNotEmpty(keyword) && keyword.length < 2) {
+                $.modal.alertWarning("文章标题不能少于2个字");
+                return false;
+            }
+            $.table.search();
+            return true;
+        }
     </script>
 </body>
 </html>
