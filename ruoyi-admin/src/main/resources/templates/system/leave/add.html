@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" >
+<head>
+	<th:block th:include="include :: header('请假申请')" />
+</head>
+<body class="white-bg">
+	<div class="wrapper wrapper-content animated fadeInRight ibox-content">
+		<form class="form-horizontal m" id="form-leave-add">
+			<div class="form-group">
+				<label class="col-sm-2 control-label is-required">请假类型：</label>
+				<div class="col-sm-10">
+					<select name="leaveType" class="form-control m-b" required>
+						<option value="">请选择</option>
+						<option value="ANNUAL">年假</option>
+						<option value="PERSONAL">事假</option>
+						<option value="SICK">病假</option>
+					</select>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2 control-label is-required">开始日期：</label>
+				<div class="col-sm-10">
+					<input type="text" class="form-control time-input" id="leaveStartDate"
+						data-type="date" data-format="yyyy-MM-dd" placeholder="yyyy-MM-dd" required/>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2 control-label is-required">结束日期：</label>
+				<div class="col-sm-10">
+					<input type="text" class="form-control time-input" id="leaveEndDate"
+						data-type="date" data-format="yyyy-MM-dd" placeholder="yyyy-MM-dd" required/>
+				</div>
+			</div>
+			<input type="hidden" name="startTime" id="leaveStartTimeHidden"/>
+			<input type="hidden" name="endTime" id="leaveEndTimeHidden"/>
+			<div class="form-group">
+				<label class="col-sm-2 control-label is-required">一级审批人用户ID：</label>
+				<div class="col-sm-10">
+					<input type="number" name="l1ApproverId" class="form-control" min="1" step="1" required placeholder="在用户管理中查看用户ID"/>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2 control-label is-required">二级审批人用户ID：</label>
+				<div class="col-sm-10">
+					<input type="number" name="l2ApproverId" class="form-control" min="1" step="1" required placeholder="与一级审批人不能相同且不能为本人"/>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2 control-label is-required">请假事由：</label>
+				<div class="col-sm-10">
+					<textarea name="reason" class="form-control" rows="4" required maxlength="500" placeholder="请填写事由"></textarea>
+				</div>
+			</div>
+		</form>
+	</div>
+	<th:block th:include="include :: footer" />
+	<script type="text/javascript">
+		var prefix = ctx + "system/leave";
+
+		$("#form-leave-add").validate({
+			focusCleanup: true,
+			ignore: ""
+		});
+
+		function submitHandler() {
+			var sd = $.common.trim($("#leaveStartDate").val());
+			var ed = $.common.trim($("#leaveEndDate").val());
+			if ($.common.isEmpty(sd) || $.common.isEmpty(ed)) {
+				$.modal.alertWarning("请选择开始与结束日期");
+				return;
+			}
+			if (sd > ed) {
+				$.modal.alertWarning("开始日期不能晚于结束日期");
+				return;
+			}
+			$("#leaveStartTimeHidden").val(sd + " 00:00:00");
+			$("#leaveEndTimeHidden").val(ed + " 23:59:59");
+			if ($.validate.form()) {
+				$.operate.save(prefix + "/apply", $("#form-leave-add").serialize());
+			}
+		}
+	</script>
+</body>
+</html>

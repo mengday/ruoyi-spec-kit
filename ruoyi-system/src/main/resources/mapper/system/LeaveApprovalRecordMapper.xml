@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.LeaveApprovalRecordMapper">
+
+	<resultMap type="LeaveApprovalRecord" id="LeaveApprovalRecordResult">
+		<id     property="id"             column="id"              />
+		<result property="requestId"      column="request_id"      />
+		<result property="action"         column="action"          />
+		<result property="level"           column="level"           />
+		<result property="operatorId"     column="operator_id"     />
+		<result property="operatorRole"   column="operator_role"   />
+		<result property="comment"        column="comment"         />
+		<result property="fromStatus"     column="from_status"     />
+		<result property="toStatus"       column="to_status"       />
+		<result property="actionTime"     column="action_time"     />
+		<result property="createBy"       column="create_by"       />
+		<result property="createTime"     column="create_time"     />
+	</resultMap>
+
+	<sql id="selectLeaveApprovalRecordVo">
+		select id, request_id, action, level, operator_id, operator_role, `comment`, from_status, to_status,
+		       action_time, create_by, create_time
+		from leave_approval_record
+	</sql>
+
+	<select id="listRecordsByRequestId" parameterType="Long" resultMap="LeaveApprovalRecordResult">
+		<include refid="selectLeaveApprovalRecordVo"/>
+		where request_id = #{requestId}
+		order by action_time asc, id asc
+	</select>
+
+	<insert id="insertLeaveApprovalRecord" parameterType="LeaveApprovalRecord" useGeneratedKeys="true" keyProperty="id">
+		insert into leave_approval_record (
+			request_id,
+			action,
+			level,
+			operator_id,
+			operator_role,
+			`comment`,
+			from_status,
+			to_status,
+			action_time,
+			create_by,
+			create_time
+		) values (
+			#{requestId},
+			#{action},
+			#{level},
+			#{operatorId},
+			#{operatorRole},
+			#{comment},
+			#{fromStatus},
+			#{toStatus},
+			<choose>
+				<when test="actionTime != null">#{actionTime}</when>
+				<otherwise>sysdate()</otherwise>
+			</choose>,
+			#{createBy},
+			<choose>
+				<when test="createTime != null">#{createTime}</when>
+				<otherwise>sysdate()</otherwise>
+			</choose>
+		)
+	</insert>
+
+</mapper>

@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.LeaveRequestMapper">
+
+	<resultMap type="LeaveRequest" id="LeaveRequestResult">
+		<id     property="id"               column="id"                />
+		<result property="requestNo"        column="request_no"        />
+		<result property="applicantId"      column="applicant_id"      />
+		<result property="applicantDeptId"  column="applicant_dept_id"   />
+		<result property="leaveType"        column="leave_type"        />
+		<result property="startTime"        column="start_time"        />
+		<result property="endTime"          column="end_time"          />
+		<result property="leaveDays"        column="leave_days"        />
+		<result property="reason"           column="reason"            />
+		<result property="status"          column="status"            />
+		<result property="currentLevel"     column="current_level"     />
+		<result property="l1ApproverId"     column="l1_approver_id"    />
+		<result property="l2ApproverId"     column="l2_approver_id"    />
+		<result property="version"          column="version"           />
+		<result property="lastActionTime"   column="last_action_time"  />
+		<result property="extJson"          column="ext_json"          />
+		<result property="delFlag"          column="del_flag"          />
+		<result property="createBy"         column="create_by"         />
+		<result property="createTime"       column="create_time"       />
+		<result property="updateBy"         column="update_by"         />
+		<result property="updateTime"       column="update_time"       />
+		<result property="remark"           column="remark"            />
+	</resultMap>
+
+	<sql id="selectLeaveRequestVo">
+		select id, request_no, applicant_id, applicant_dept_id, leave_type, start_time, end_time, leave_days,
+		       reason, status, current_level, l1_approver_id, l2_approver_id, version, last_action_time,
+		       ext_json, del_flag, create_by, create_time, update_by, update_time, remark
+		from leave_request
+	</sql>
+
+	<!-- 管理端列表：带表别名，供 join 后与常规 @DataScope(deptAlias="d", userAlias="u") 片段兼容 -->
+	<sql id="leaveRequestColumnsR">
+		r.id, r.request_no, r.applicant_id, r.applicant_dept_id, r.leave_type, r.start_time, r.end_time, r.leave_days,
+		r.reason, r.status, r.current_level, r.l1_approver_id, r.l2_approver_id, r.version, r.last_action_time,
+		r.ext_json, r.del_flag, r.create_by, r.create_time, r.update_by, r.update_time, r.remark
+	</sql>
+
+	<select id="selectLeaveRequestById" parameterType="Long" resultMap="LeaveRequestResult">
+		<include refid="selectLeaveRequestVo"/>
+		where id = #{id} and del_flag = '0'
+	</select>
+
+	<select id="selectLeaveRequestList" parameterType="LeaveRequest" resultMap="LeaveRequestResult">
+		<include refid="selectLeaveRequestVo"/>
+		<where>
+			del_flag = '0'
+			<if test="requestNo != null and requestNo != ''">
+				AND request_no like concat('%', #{requestNo}, '%')
+			</if>
+			<if test="status != null and status != ''">
+				AND status = #{status}
+			</if>
+			<if test="leaveType != null and leaveType != ''">
+				AND leave_type = #{leaveType}
+			</if>
+			<if test="applicantId != null">
+				AND applicant_id = #{applicantId}
+			</if>
+			<if test="params.beginTime != null and params.beginTime != ''">
+				AND date_format(create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+			</if>
+			<if test="params.endTime != null and params.endTime != ''">
+				AND date_format(create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+			</if>
+		</where>
+		order by create_time desc
+	</select>
+
+	<select id="selectMyLeaveList" parameterType="LeaveRequest" resultMap="LeaveRequestResult">
+		<include refid="selectLeaveRequestVo"/>
+		<where>
+			del_flag = '0'
+			AND applicant_id = #{applicantId}
+			<if test="requestNo != null and requestNo != ''">
+				AND request_no like concat('%', #{requestNo}, '%')
+			</if>
+			<if test="status != null and status != ''">
+				AND status = #{status}
+			</if>
+			<if test="leaveType != null and leaveType != ''">
+				AND leave_type = #{leaveType}
+			</if>
+			<if test="params.beginTime != null and params.beginTime != ''">
+				AND date_format(create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+			</if>
+			<if test="params.endTime != null and params.endTime != ''">
+				AND date_format(create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+			</if>
+		</where>
+		order by create_time desc
+	</select>
+
+	<select id="selectTodoList" parameterType="LeaveRequest" resultMap="LeaveRequestResult">
+		<include refid="selectLeaveRequestVo"/>
+		<where>
+			del_flag = '0'
+			AND (
+				(status = 'PENDING_L1' and l1_approver_id = #{params.approverId})
+				or (status = 'PENDING_L2' and l2_approver_id = #{params.approverId})
+			)
+			<if test="requestNo != null and requestNo != ''">
+				AND request_no like concat('%', #{requestNo}, '%')
+			</if>
+			<if test="leaveType != null and leaveType != ''">
+				AND leave_type = #{leaveType}
+			</if>
+			<if test="params.beginTime != null and params.beginTime != ''">
+				AND date_format(create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+			</if>
+			<if test="params.endTime != null and params.endTime != ''">
+				AND date_format(create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+			</if>
+		</where>
+		order by create_time desc
+	</select>
+
+	<select id="selectProcessedList" parameterType="LeaveRequest" resultMap="LeaveRequestResult">
+		<include refid="selectLeaveRequestVo"/>
+		<where>
+			del_flag = '0'
+			and id in (
+				select request_id from leave_approval_record
+				where operator_id = #{params.operatorId}
+				and action in ('APPROVE', 'REJECT')
+			)
+			<if test="requestNo != null and requestNo != ''">
+				AND request_no like concat('%', #{requestNo}, '%')
+			</if>
+			<if test="status != null and status != ''">
+				AND status = #{status}
+			</if>
+			<if test="leaveType != null and leaveType != ''">
+				AND leave_type = #{leaveType}
+			</if>
+			<if test="params.beginTime != null and params.beginTime != ''">
+				AND date_format(create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+			</if>
+			<if test="params.endTime != null and params.endTime != ''">
+				AND date_format(create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+			</if>
+		</where>
+		order by create_time desc
+	</select>
+
+	<select id="selectAdminList" parameterType="LeaveRequest" resultMap="LeaveRequestResult">
+		select
+		<include refid="leaveRequestColumnsR"/>
+		from leave_request r
+		left join sys_user u on r.applicant_id = u.user_id and u.del_flag = '0'
+		left join sys_dept d on u.dept_id = d.dept_id
+		<where>
+			r.del_flag = '0'
+			<if test="id != null">
+				AND r.id = #{id}
+			</if>
+			<if test="requestNo != null and requestNo != ''">
+				AND r.request_no like concat('%', #{requestNo}, '%')
+			</if>
+			<if test="status != null and status != ''">
+				AND r.status = #{status}
+			</if>
+			<if test="leaveType != null and leaveType != ''">
+				AND r.leave_type = #{leaveType}
+			</if>
+			<if test="applicantId != null">
+				AND r.applicant_id = #{applicantId}
+			</if>
+			<if test="params.beginTime != null and params.beginTime != ''">
+				AND date_format(r.create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+			</if>
+			<if test="params.endTime != null and params.endTime != ''">
+				AND date_format(r.create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+			</if>
+		</where>
+		${params.dataScope}
+		order by r.create_time desc
+	</select>
+
+	<insert id="insertLeaveRequest" parameterType="LeaveRequest" useGeneratedKeys="true" keyProperty="id">
+		insert into leave_request (
+			request_no,
+			applicant_id,
+			applicant_dept_id,
+			leave_type,
+			start_time,
+			end_time,
+			leave_days,
+			reason,
+			status,
+			current_level,
+			l1_approver_id,
+			l2_approver_id,
+			version,
+			last_action_time,
+			remark,
+			ext_json,
+			del_flag,
+			create_by,
+			create_time,
+			update_by,
+			update_time
+		) values (
+			#{requestNo},
+			#{applicantId},
+			#{applicantDeptId},
+			#{leaveType},
+			#{startTime},
+			#{endTime},
+			#{leaveDays},
+			#{reason},
+			#{status},
+			<choose>
+				<when test="currentLevel != null">#{currentLevel}</when>
+				<otherwise>1</otherwise>
+			</choose>,
+			#{l1ApproverId},
+			#{l2ApproverId},
+			<choose>
+				<when test="version != null">#{version}</when>
+				<otherwise>0</otherwise>
+			</choose>,
+			#{lastActionTime},
+			#{remark},
+			#{extJson},
+			<choose>
+				<when test="delFlag != null and delFlag != ''">#{delFlag}</when>
+				<otherwise>'0'</otherwise>
+			</choose>,
+			#{createBy},
+			<choose>
+				<when test="createTime != null">#{createTime}</when>
+				<otherwise>sysdate()</otherwise>
+			</choose>,
+			#{updateBy},
+			<choose>
+				<when test="updateTime != null">#{updateTime}</when>
+				<otherwise>sysdate()</otherwise>
+			</choose>
+		)
+	</insert>
+
+	<update id="updateStatusWithVersion">
+		update leave_request
+		<set>
+			status = #{toStatus},
+			version = version + 1,
+			last_action_time = sysdate(),
+			<if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+			update_time = sysdate()
+			<if test="nextCurrentLevel != null">, current_level = #{nextCurrentLevel}</if>
+		</set>
+		where id = #{id}
+		  and status = #{fromStatus}
+		  and version = #{version}
+	</update>
+
+	<select id="lockOverlappingInProgress" resultMap="LeaveRequestResult">
+		<include refid="selectLeaveRequestVo"/>
+		where del_flag = '0'
+		  and applicant_id = #{applicantId}
+		  and status in ('PENDING_L1', 'PENDING_L2')
+		  and start_time &lt; #{endTime}
+		  and end_time &gt; #{startTime}
+		for update
+	</select>
+
+</mapper>
