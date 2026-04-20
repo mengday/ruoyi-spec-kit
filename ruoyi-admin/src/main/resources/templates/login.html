@@ -60,6 +60,13 @@
 				        <input type="checkbox" id="rememberme" name="rememberme"> <label for="rememberme">记住我</label>
 				    </div>
                     <button class="btn btn-success btn-block" id="btnSubmit" data-loading="正在验证登录，请稍候...">登录</button>
+                    <div class="m-t-md" th:if="${oauth2Enabled}">
+                        <div class="text-center" style="color:#fff;opacity:0.85;margin-bottom:10px;">- OAuth2 -</div>
+                        <a class="btn btn-default btn-block"
+                           th:each="provider : ${oauth2Providers}"
+                           th:href="@{'/oauth2/authorization/' + ${provider.key}}"
+                           th:text="'使用 ' + ${provider.value} + ' 登录'">OAuth2 登录</a>
+                    </div>
                 </form>
             </div>
         </div>

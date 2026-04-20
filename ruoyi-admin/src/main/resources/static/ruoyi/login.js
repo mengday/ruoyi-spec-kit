@@ -1,6 +1,7 @@
 
 $(function() {
     validateKickout();
+    validateOauth2Error();
     validateRule();
     $('.imgcode').click(function() {
         var url = ctx + "captcha/captchaImage?type=" + captchaType + "&s=" + Math.random();
@@ -95,4 +96,11 @@ function getParam(paramName) {
     var r = window.location.search.substr(1).match(reg);
     if (r != null) return decodeURI(r[2]);
     return null;
+}
+
+function validateOauth2Error() {
+    var oauth2Error = getParam("oauth2Error");
+    if ($.common.isNotEmpty(oauth2Error)) {
+        $.modal.msg(oauth2Error);
+    }
 }

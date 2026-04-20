@@ -127,6 +127,33 @@ shiro:
     # 是否开启记住我
     enabled: true
 
+# OAuth2 登录
+oauth2:
+  # 总开关（默认关闭）
+  enabled: false
+  # provider 配置，可按需新增 github、gitlab 等
+  providers:
+    gitee:
+      # provider 开关
+      enabled: true
+      # 登录页展示名称
+      displayName: Gitee
+      # OAuth2 客户端配置
+      clientId:
+      clientSecret:
+      # 授权、换 token、用户信息端点
+      authorizeUri: https://gitee.com/oauth/authorize
+      tokenUri: https://gitee.com/oauth/token
+      userInfoUri: https://gitee.com/api/v5/user
+      # 回调地址（需与第三方平台配置一致）
+      redirectUri: http://localhost/oauth2/callback/gitee
+      scope: user_info
+      # 用户信息字段映射（支持 a.b.c）
+      userIdField: id
+      userNameField: name
+      loginNameField: login
+      emailField: email
+
 # 防止XSS攻击
 xss:
   # 过滤开关

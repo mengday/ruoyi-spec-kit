@@ -28,6 +28,7 @@ import com.ruoyi.common.exception.user.UserNotExistsException;
 import com.ruoyi.common.exception.user.UserPasswordNotMatchException;
 import com.ruoyi.common.exception.user.UserPasswordRetryLimitExceedException;
 import com.ruoyi.common.utils.ShiroUtils;
+import com.ruoyi.framework.shiro.authc.OAuth2AuthenticationToken;
 import com.ruoyi.framework.shiro.service.SysLoginService;
 import com.ruoyi.system.service.ISysMenuService;
 import com.ruoyi.system.service.ISysRoleService;
@@ -86,6 +87,30 @@ public class UserRealm extends AuthorizingRealm
     @Override
     protected AuthenticationInfo doGetAuthenticationInfo(AuthenticationToken token) throws AuthenticationException
     {
+        if (token instanceof OAuth2AuthenticationToken)
+        {
+            OAuth2AuthenticationToken oauth2Token = (OAuth2AuthenticationToken) token;
+            String username = oauth2Token.getUsername();
+            try
+            {
+                SysUser user = loginService.oauth2Login(username, oauth2Token.getProvider(), oauth2Token.getProviderUserId());
+                return new SimpleAuthenticationInfo(user, "", getName());
+            }
+            catch (UserNotExistsException e)
+            {
+                throw new UnknownAccountException(e.getMessage(), e);
+            }
+            catch (UserBlockedException e)
+            {
+                throw new LockedAccountException(e.getMessage(), e);
+            }
+            catch (Exception e)
+            {
+                log.info("OAuth2 user [{}] authentication failed: {}", username, e.getMessage());
+                throw new AuthenticationException(e.getMessage(), e);
+            }
+        }
+
         UsernamePasswordToken upToken = (UsernamePasswordToken) token;
         String username = upToken.getUsername();
         String password = "";
