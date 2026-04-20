@@ -51,7 +51,7 @@ create table sys_user (
   avatar            varchar(100)    default ''                 comment '头像路径',
   password          varchar(50)     default ''                 comment '密码',
   salt              varchar(20)     default ''                 comment '盐加密',
-  status            char(1)         default '0'                comment '帐号状态（0正常 1停用）',
+  status            char(1)         default '0'                comment '账号状态（0正常 1停用）',
   del_flag          char(1)         default '0'                comment '删除标志（0代表存在 2代表删除）',
   login_ip          varchar(128)    default ''                 comment '最后登录IP',
   login_date        datetime                                   comment '最后登录时间',
@@ -148,7 +148,7 @@ create table sys_menu (
   update_time       datetime                                   comment '更新时间',
   remark            varchar(500)    default ''                 comment '备注',
   primary key (menu_id)
-) engine=innodb auto_increment=2000 comment = '菜单权限表';
+) engine=innodb auto_increment=2200 comment = '菜单权限表';
 
 -- ----------------------------
 -- 初始化-菜单信息表数据
@@ -254,6 +254,20 @@ insert into sys_menu values('1058', '生成修改', '115', '2',  '#', '',  'F', 
 insert into sys_menu values('1059', '生成删除', '115', '3',  '#', '',  'F', '0', '1', 'tool:gen:remove',   '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu values('1060', '预览代码', '115', '4',  '#', '',  'F', '0', '1', 'tool:gen:preview',  '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu values('1061', '生成代码', '115', '5',  '#', '',  'F', '0', '1', 'tool:gen:code',     '#', 'admin', sysdate(), '', null, '');
+-- 请假审批（/system/leave）
+insert into sys_menu values('2001', '请假审批', '1', '10', '#',                     '', 'M', '0', '1', '',                         'fa fa-calendar',        'admin', sysdate(), '', null, '请假审批目录');
+insert into sys_menu values('2002', '我的请假', '2001', '1', '/system/leave/mine',  '', 'C', '0', '1', 'leave:request:list',       'fa fa-file-text-o',     'admin', sysdate(), '', null, '我的请假');
+insert into sys_menu values('2003', '我的待办', '2001', '2', '/system/leave/todo',  '', 'C', '0', '1', 'leave:approve:list',       'fa fa-bell-o',          'admin', sysdate(), '', null, '我的待办');
+insert into sys_menu values('2004', '我已审批', '2001', '3', '/system/leave/done',  '', 'C', '0', '1', 'leave:approve:list',       'fa fa-check-square-o',  'admin', sysdate(), '', null, '我已审批');
+insert into sys_menu values('2005', '请假总览', '2001', '4', '/system/leave/admin', '', 'C', '0', '1', 'leave:admin:list',         'fa fa-list-alt',        'admin', sysdate(), '', null, '请假总览');
+-- 请假审批按钮
+insert into sys_menu values('2006', '请假申请', '2002', '1', '#', '', 'F', '0', '1', 'leave:request:add',    '#', 'admin', sysdate(), '', null, '');
+insert into sys_menu values('2007', '请假查询', '2002', '2', '#', '', 'F', '0', '1', 'leave:request:list',   '#', 'admin', sysdate(), '', null, '');
+insert into sys_menu values('2008', '请假撤销', '2002', '3', '#', '', 'F', '0', '1', 'leave:request:cancel', '#', 'admin', sysdate(), '', null, '');
+insert into sys_menu values('2009', '待办查询', '2003', '1', '#', '', 'F', '0', '1', 'leave:approve:list',   '#', 'admin', sysdate(), '', null, '');
+insert into sys_menu values('2010', '审批办理', '2003', '2', '#', '', 'F', '0', '1', 'leave:approve:action', '#', 'admin', sysdate(), '', null, '');
+insert into sys_menu values('2011', '已审查询', '2004', '1', '#', '', 'F', '0', '1', 'leave:approve:list',   '#', 'admin', sysdate(), '', null, '');
+insert into sys_menu values('2012', '总览查询', '2005', '1', '#', '', 'F', '0', '1', 'leave:admin:list',     '#', 'admin', sysdate(), '', null, '');
 
 
 -- ----------------------------
@@ -371,6 +385,16 @@ insert into sys_role_menu values ('2', '1058');
 insert into sys_role_menu values ('2', '1059');
 insert into sys_role_menu values ('2', '1060');
 insert into sys_role_menu values ('2', '1061');
+insert into sys_role_menu values ('2', '2001');
+insert into sys_role_menu values ('2', '2002');
+insert into sys_role_menu values ('2', '2003');
+insert into sys_role_menu values ('2', '2004');
+insert into sys_role_menu values ('2', '2006');
+insert into sys_role_menu values ('2', '2007');
+insert into sys_role_menu values ('2', '2008');
+insert into sys_role_menu values ('2', '2009');
+insert into sys_role_menu values ('2', '2010');
+insert into sys_role_menu values ('2', '2011');
 
 -- ----------------------------
 -- 8、角色和部门关联表  角色1-N部门
@@ -720,3 +744,58 @@ create table gen_table_column (
   update_time       datetime                                   comment '更新时间',
   primary key (column_id)
 ) engine=innodb auto_increment=1 comment = '代码生成业务表字段';
+
+
+-- ----------------------------
+-- 21、请假申请单表
+-- ----------------------------
+drop table if exists leave_approval_record;
+drop table if exists leave_request;
+create table leave_request (
+  id                 bigint(20)      not null auto_increment    comment '主键',
+  request_no         varchar(64)     not null                   comment '申请单号',
+  applicant_id       bigint(20)      not null                   comment '申请人用户ID',
+  applicant_dept_id  bigint(20)      default null               comment '申请人部门ID',
+  leave_type         varchar(32)     not null                   comment '请假类型',
+  start_time         datetime        not null                   comment '开始时间',
+  end_time           datetime        not null                   comment '结束时间',
+  leave_days         decimal(5,1)    not null                   comment '请假天数',
+  reason             varchar(500)    default ''                 comment '事由',
+  status             varchar(32)     not null                   comment '单据状态',
+  current_level      tinyint(1)      not null default 1         comment '当前审批层级',
+  l1_approver_id     bigint(20)      not null                   comment '一级审批人用户ID',
+  l2_approver_id     bigint(20)      not null                   comment '二级审批人用户ID',
+  version            int(11)         not null default 0           comment '乐观锁版本',
+  last_action_time   datetime                                   comment '最后操作时间',
+  remark             varchar(500)    default null               comment '备注',
+  ext_json           varchar(2000)   default null               comment '扩展JSON',
+  del_flag           char(1)         default '0'                comment '删除标志（0代表存在 2代表删除）',
+  create_by          varchar(64)     default ''                 comment '创建者',
+  create_time        datetime                                   comment '创建时间',
+  update_by          varchar(64)     default ''                 comment '更新者',
+  update_time        datetime                                   comment '更新时间',
+  primary key (id),
+  unique key uk_leave_request_no (request_no),
+  key idx_leave_request_applicant_status_time (applicant_id, status, start_time, end_time)
+) engine=innodb auto_increment=100 comment = '请假申请单表';
+
+
+-- ----------------------------
+-- 22、请假审批记录表
+-- ----------------------------
+create table leave_approval_record (
+  id              bigint(20)      not null auto_increment    comment '主键',
+  request_id      bigint(20)      not null                   comment '请假申请单ID',
+  action          varchar(32)     not null                   comment '动作',
+  level           int(4)          not null                   comment '审批层级',
+  operator_id     bigint(20)      not null                   comment '操作人用户ID',
+  operator_role   varchar(64)     default ''                 comment '操作人角色',
+  `comment`       varchar(500)    default null               comment '审批意见',
+  from_status     varchar(32)     not null                   comment '原状态',
+  to_status       varchar(32)     not null                   comment '目标状态',
+  action_time     datetime        not null                   comment '操作时间',
+  create_by       varchar(64)     default ''                 comment '创建者',
+  create_time     datetime                                   comment '创建时间',
+  primary key (id),
+  key idx_leave_approval_record_rid_time (request_id, action_time)
+) engine=innodb auto_increment=100 comment = '请假审批记录表';

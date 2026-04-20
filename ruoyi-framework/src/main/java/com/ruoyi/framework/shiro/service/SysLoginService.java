@@ -213,7 +213,7 @@ public class SysLoginService
             // 设置permissions属性，以便数据权限匹配权限
             for (SysRole role : roles)
             {
-                if (StringUtils.equals(role.getStatus(), UserConstants.ROLE_NORMAL))
+                if (StringUtils.equals(role.getStatus(), UserConstants.ROLE_NORMAL) && !role.isAdmin())
                 {
                     Set<String> rolePerms = menuService.selectPermsByRoleId(role.getRoleId());
                     role.setPermissions(rolePerms);
@@ -229,10 +229,6 @@ public class SysLoginService
      */
     public void recordLoginInfo(Long userId)
     {
-        SysUser user = new SysUser();
-        user.setUserId(userId);
-        user.setLoginIp(ShiroUtils.getIp());
-        user.setLoginDate(DateUtils.getNowDate());
-        userService.updateUserInfo(user);
+        userService.updateLoginInfo(userId, ShiroUtils.getIp(), DateUtils.getNowDate());
     }
 }

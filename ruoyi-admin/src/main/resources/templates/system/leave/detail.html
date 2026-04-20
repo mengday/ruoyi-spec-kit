@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" >
+<head>
+	<th:block th:include="include :: header('请假详情')" />
+</head>
+<body class="white-bg">
+	<div class="wrapper wrapper-content animated fadeInRight ibox-content">
+		<div class="form-horizontal m" id="leave-detail-wrap">
+			<h4 class="form-header h4">基本信息</h4>
+			<div class="row">
+				<div class="col-sm-6">
+					<div class="form-group">
+						<label class="col-sm-4 control-label">单号：</label>
+						<div class="col-sm-8">
+							<p class="form-control-static" id="d-requestNo">-</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-sm-6">
+					<div class="form-group">
+						<label class="col-sm-4 control-label">状态：</label>
+						<div class="col-sm-8">
+							<p class="form-control-static" id="d-status">-</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-sm-6">
+					<div class="form-group">
+						<label class="col-sm-4 control-label">请假类型：</label>
+						<div class="col-sm-8">
+							<p class="form-control-static" id="d-leaveType">-</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-sm-6">
+					<div class="form-group">
+						<label class="col-sm-4 control-label">请假天数：</label>
+						<div class="col-sm-8">
+							<p class="form-control-static" id="d-leaveDays">-</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-sm-6">
+					<div class="form-group">
+						<label class="col-sm-4 control-label">开始时间：</label>
+						<div class="col-sm-8">
+							<p class="form-control-static" id="d-startTime">-</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-sm-6">
+					<div class="form-group">
+						<label class="col-sm-4 control-label">结束时间：</label>
+						<div class="col-sm-8">
+							<p class="form-control-static" id="d-endTime">-</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-sm-6">
+					<div class="form-group">
+						<label class="col-sm-4 control-label">申请人ID：</label>
+						<div class="col-sm-8">
+							<p class="form-control-static" id="d-applicantId">-</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-sm-6">
+					<div class="form-group">
+						<label class="col-sm-4 control-label">创建人：</label>
+						<div class="col-sm-8">
+							<p class="form-control-static" id="d-createBy">-</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-sm-6">
+					<div class="form-group">
+						<label class="col-sm-4 control-label">一级审批人ID：</label>
+						<div class="col-sm-8">
+							<p class="form-control-static" id="d-l1">-</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-sm-6">
+					<div class="form-group">
+						<label class="col-sm-4 control-label">二级审批人ID：</label>
+						<div class="col-sm-8">
+							<p class="form-control-static" id="d-l2">-</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-sm-12">
+					<div class="form-group">
+						<label class="col-sm-2 control-label">事由：</label>
+						<div class="col-sm-10">
+							<p class="form-control-static" id="d-reason">-</p>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<h4 class="form-header h4">审批轨迹</h4>
+			<div class="row">
+				<div class="col-sm-12">
+					<div class="table-responsive">
+						<table class="table table-bordered table-striped" id="record-table">
+							<thead>
+								<tr>
+									<th>操作时间</th>
+									<th>动作</th>
+									<th>层级</th>
+									<th>操作人ID</th>
+									<th>角色</th>
+									<th>意见</th>
+									<th>状态变化</th>
+								</tr>
+							</thead>
+							<tbody id="record-tbody">
+								<tr><td colspan="7" class="text-center">加载中…</td></tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<th:block th:include="include :: footer" />
+	<script type="text/javascript">
+		var prefix = ctx + "system/leave";
+
+		function leaveTypeLabel(v) {
+			var m = { 'ANNUAL': '年假', 'PERSONAL': '事假', 'SICK': '病假', '年假': '年假', '事假': '事假', '病假': '病假' };
+			return m[v] || ($.common.nullToStr(v) || '-');
+		}
+		function statusLabel(v) {
+			var m = { 'PENDING_L1': '待一级审批', 'PENDING_L2': '待二级审批', 'APPROVED': '已通过', 'REJECTED': '已驳回', 'CANCELLED': '已撤回', 'INIT': '初始' };
+			return m[v] || ($.common.nullToStr(v) || '-');
+		}
+		function actionLabel(v) {
+			var m = { 'SUBMIT': '提交', 'APPROVE': '通过', 'REJECT': '驳回', 'CANCEL': '撤回' };
+			return m[v] || ($.common.nullToStr(v) || '-');
+		}
+		function roleLabel(v) {
+			var m = { 'APPLICANT': '申请人', 'APPROVER': '审批人' };
+			return m[v] || ($.common.nullToStr(v) || '-');
+		}
+
+		function parseDetailId() {
+			var m = window.location.pathname.match(/\/detail\/(\d+)/);
+			return m ? m[1] : null;
+		}
+
+		function fillMain(d) {
+			$("#d-requestNo").text($.common.nullToStr(d.requestNo) || '-');
+			$("#d-status").text(statusLabel(d.status));
+			$("#d-leaveType").text(leaveTypeLabel(d.leaveType));
+			$("#d-leaveDays").text($.common.nullToStr(d.leaveDays) || '-');
+			$("#d-startTime").text($.common.nullToStr(d.startTime) || '-');
+			$("#d-endTime").text($.common.nullToStr(d.endTime) || '-');
+			$("#d-applicantId").text($.common.nullToStr(d.applicantId) || '-');
+			$("#d-createBy").text($.common.nullToStr(d.createBy) || '-');
+			$("#d-l1").text($.common.nullToStr(d.l1ApproverId) || '-');
+			$("#d-l2").text($.common.nullToStr(d.l2ApproverId) || '-');
+			$("#d-reason").text($.common.nullToStr(d.reason) || '-');
+		}
+
+		function renderRecords(list) {
+			var $tb = $("#record-tbody");
+			$tb.empty();
+			if (!list || list.length === 0) {
+				$tb.append($("<tr/>").append($("<td/>").attr("colspan", 7).addClass("text-center").text("暂无记录")));
+				return;
+			}
+			$.each(list, function(i, r) {
+				var lv = (r.level === 0 || r.level === "0") ? "—" : (r.level == 1 ? "一级" : (r.level == 2 ? "二级" : ($.common.nullToStr(r.level) || "")));
+				var trans = statusLabel(r.fromStatus) + " → " + statusLabel(r.toStatus);
+				var opId = r.operatorId;
+				var opText = (opId !== undefined && opId !== null) ? String(opId) : "";
+				var $tr = $("<tr/>");
+				$tr.append($("<td/>").text($.common.nullToStr(r.actionTime) || ""));
+				$tr.append($("<td/>").text(actionLabel(r.action)));
+				$tr.append($("<td/>").text(lv));
+				$tr.append($("<td/>").text(opText));
+				$tr.append($("<td/>").text(roleLabel(r.operatorRole)));
+				$tr.append($("<td/>").text($.common.nullToStr(r.comment) || ""));
+				$tr.append($("<td/>").text(trans));
+				$tb.append($tr);
+			});
+		}
+
+		$(function() {
+			var id = parseDetailId();
+			if (!id) {
+				$.modal.alertWarning("无效的单据编号");
+				return;
+			}
+			$.ajax({
+				url: prefix + "/" + id,
+				type: "get",
+				dataType: "json",
+				success: function(res) {
+					if (res.code == web_status.SUCCESS && res.data) {
+						fillMain(res.data);
+					} else {
+						$.modal.alertError(res.msg || "加载失败");
+					}
+				},
+				error: function() {
+					$.modal.alertError("加载请假单失败");
+				}
+			});
+			$.ajax({
+				url: prefix + "/record/" + id,
+				type: "get",
+				dataType: "json",
+				success: function(res) {
+					if (res.code == web_status.SUCCESS) {
+						renderRecords(res.data);
+					} else {
+						var $row = $("<tr/>");
+						$row.append($("<td/>").attr("colspan", 7).addClass("text-center text-danger").text($.common.nullToStr(res.msg) || "加载失败"));
+						$("#record-tbody").empty().append($row);
+					}
+				},
+				error: function() {
+					var $row = $("<tr/>");
+					$row.append($("<td/>").attr("colspan", 7).addClass("text-center text-danger").text("加载审批轨迹失败"));
+					$("#record-tbody").empty().append($row);
+				}
+			});
+		});
+	</script>
+</body>
+</html>

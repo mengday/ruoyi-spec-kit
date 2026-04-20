@@ -77,6 +77,7 @@ public class SysRoleController extends BaseController
     /**
      * 新增角色
      */
+    @RequiresPermissions("system:role:add")
     @GetMapping("/add")
     public String add()
     {
@@ -148,6 +149,7 @@ public class SysRoleController extends BaseController
     @GetMapping("/authDataScope/{roleId}")
     public String authDataScope(@PathVariable("roleId") Long roleId, ModelMap mmap)
     {
+        roleService.checkRoleDataScope(roleId);
         mmap.put("role", roleService.selectRoleById(roleId));
         return prefix + "/dataScope";
     }
@@ -231,6 +233,7 @@ public class SysRoleController extends BaseController
     @GetMapping("/authUser/{roleId}")
     public String authUser(@PathVariable("roleId") Long roleId, ModelMap mmap)
     {
+        roleService.checkRoleDataScope(roleId);
         mmap.put("role", roleService.selectRoleById(roleId));
         return prefix + "/authUser";
     }
@@ -275,6 +278,7 @@ public class SysRoleController extends BaseController
     /**
      * 选择用户
      */
+    @RequiresPermissions("system:role:list")
     @GetMapping("/authUser/selectUser/{roleId}")
     public String selectUser(@PathVariable("roleId") Long roleId, ModelMap mmap)
     {
